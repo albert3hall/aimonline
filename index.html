@@ -1,0 +1,257 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AIM — AOL Instant Messenger</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+<!-- ═══════════════════════════════════════════════════════
+     LOGIN SCREEN  (full-page, shown until signed in)
+═══════════════════════════════════════════════════════════ -->
+<div id="login-screen">
+  <div class="login-box">
+
+    <div class="login-titlebar">
+      <svg width="14" height="14" viewBox="0 0 16 16">
+        <polygon points="0,16 16,16 8,0" fill="#ffd700"/>
+        <circle cx="8" cy="6.5" r="2.5" fill="#003087"/>
+      </svg>
+      AOL Instant Messenger
+    </div>
+
+    <div class="login-logo-band">
+      <svg width="52" height="52" viewBox="0 0 52 52">
+        <polygon points="2,50 50,50 26,4" fill="#003087"/>
+        <circle cx="26" cy="16" r="6" fill="#ffd700"/>
+        <line x1="26" y1="22" x2="26" y2="34" stroke="#ffd700" stroke-width="3"/>
+        <line x1="26" y1="26" x2="17" y2="31" stroke="#ffd700" stroke-width="2.5"/>
+        <line x1="26" y1="26" x2="35" y2="23" stroke="#ffd700" stroke-width="2.5"/>
+        <line x1="26" y1="34" x2="19" y2="44" stroke="#ffd700" stroke-width="2.5"/>
+        <line x1="26" y1="34" x2="33" y2="43" stroke="#ffd700" stroke-width="2.5"/>
+      </svg>
+      <div>
+        <div class="login-logo-text">AIM</div>
+        <div class="login-logo-sub">AOL Instant Messenger</div>
+      </div>
+    </div>
+
+    <div class="login-body">
+      <div class="login-field">
+        <label for="login-sn">Screen Name:</label>
+        <input class="win-input" id="login-sn" type="text"
+               placeholder="Enter any screen name"
+               autocomplete="off" maxlength="40" spellcheck="false">
+      </div>
+      <div class="login-field">
+        <label for="login-pw">Password:</label>
+        <input class="win-input" id="login-pw" type="password"
+               placeholder="(not required)" autocomplete="off">
+      </div>
+      <div class="login-checks">
+        <label><input type="checkbox"> Save password</label>
+        <label><input type="checkbox" checked> Sign me on automatically</label>
+      </div>
+      <div class="login-hint">
+        💡 Open multiple browser tabs and sign in with different screen names to chat!
+      </div>
+    </div>
+
+    <div class="login-footer">
+      <button class="win-btn primary" id="btn-signon">Sign On</button>
+      <button class="win-btn" onclick="document.getElementById('login-sn').value=''">Cancel</button>
+    </div>
+  </div>
+</div>
+
+
+<!-- ═══════════════════════════════════════════════════════
+     MAIN APP SHELL  (buddy list + chat area side by side)
+═══════════════════════════════════════════════════════════ -->
+<div id="app-shell" style="display:none">
+
+  <!-- ── LEFT: Buddy List Sidebar ───────────────────────── -->
+  <div id="sidebar">
+
+    <!-- AIM Banner -->
+    <div class="aim-banner">
+      <div class="aim-banner-logo">
+        <svg width="30" height="30" viewBox="0 0 36 36">
+          <polygon points="2,34 34,34 18,2" fill="#ffd700"/>
+          <circle cx="18" cy="11" r="4.5" fill="#003087"/>
+          <line x1="18" y1="15.5" x2="18" y2="24" stroke="#003087" stroke-width="2.5"/>
+          <line x1="18" y1="18" x2="11" y2="22" stroke="#003087" stroke-width="2"/>
+          <line x1="18" y1="18" x2="25" y2="16" stroke="#003087" stroke-width="2"/>
+          <line x1="18" y1="24" x2="13" y2="31" stroke="#003087" stroke-width="2"/>
+          <line x1="18" y1="24" x2="23" y2="30" stroke="#003087" stroke-width="2"/>
+        </svg>
+        <div>
+          <div class="aim-wordmark">AIM</div>
+          <div class="aim-tagline">AOL Instant Messenger</div>
+        </div>
+      </div>
+      <div class="aim-banner-links">
+        <a onclick="toast('AIM Mail – coming soon!')">Mail</a>
+        <a onclick="toast('AIM News – coming soon!')">News</a>
+        <a onclick="toast('24/7 Help is here!')">Help</a>
+      </div>
+    </div>
+
+    <!-- Menu bar -->
+    <div class="menu-bar">
+      <div class="menu-item" id="menu-myaim">My AIM</div>
+      <div class="menu-item" id="menu-people">People</div>
+      <div class="menu-item" onclick="toast('Help: Open multiple tabs to chat!')">Help</div>
+    </div>
+
+    <!-- My status -->
+    <div class="my-status-bar">
+      <div class="status-dot" id="my-dot"></div>
+      <div class="my-sn" id="my-sn-label">—</div>
+      <div class="my-status-label" id="my-status-label">Online</div>
+    </div>
+
+    <!-- Buddy list title -->
+    <div class="buddy-list-header">
+      <div class="buddy-list-title" id="bl-title">Buddy List</div>
+      <div class="buddy-online-count" id="bl-count">0 online</div>
+    </div>
+
+    <!-- Buddy list scroll body -->
+    <div class="buddy-list-body" id="buddy-list-body"></div>
+
+    <!-- Action buttons -->
+    <div class="sidebar-actions">
+      <button class="win-btn" onclick="showAddBuddy()">Add</button>
+      <button class="win-btn" onclick="promptRemove()">Remove</button>
+      <button class="win-btn" onclick="showAway()">Away</button>
+      <button class="win-btn" onclick="doSignOff()">Sign Off</button>
+    </div>
+  </div>
+  <!-- /sidebar -->
+
+
+  <!-- ── RIGHT: Chat Area ───────────────────────────────── -->
+  <div id="chat-area">
+
+    <!-- Tab bar (hidden when no chats open) -->
+    <div id="chat-tabs"></div>
+
+    <!-- Chat panels container -->
+    <div id="chat-panels">
+
+      <!-- Empty state -->
+      <div id="chat-empty" style="display:flex">
+        <div class="empty-logo">
+          <svg width="90" height="90" viewBox="0 0 90 90">
+            <polygon points="5,85 85,85 45,5" fill="#ffd700" stroke="#e6a800" stroke-width="1"/>
+            <circle cx="45" cy="29" r="10" fill="#003087"/>
+            <line x1="45" y1="39" x2="45" y2="57" stroke="#003087" stroke-width="5"/>
+            <line x1="45" y1="45" x2="28" y2="54" stroke="#003087" stroke-width="4"/>
+            <line x1="45" y1="45" x2="62" y2="40" stroke="#003087" stroke-width="4"/>
+            <line x1="45" y1="57" x2="33" y2="72" stroke="#003087" stroke-width="4"/>
+            <line x1="45" y1="57" x2="57" y2="71" stroke="#003087" stroke-width="4"/>
+          </svg>
+        </div>
+        <p>Double-click a buddy to start chatting.<br>Or right-click for more options.</p>
+      </div>
+
+    </div>
+  </div>
+  <!-- /chat-area -->
+
+</div>
+<!-- /app-shell -->
+
+
+<!-- ═══════════════════════════════════════════════════════
+     MODALS
+═══════════════════════════════════════════════════════════ -->
+
+<!-- Away message modal -->
+<div class="modal-overlay hidden" id="away-overlay">
+  <div class="modal-box" style="width:320px">
+    <div class="modal-titlebar">
+      Set Away Message
+      <button class="modal-close-btn" onclick="hideModal('away-overlay')">×</button>
+    </div>
+    <div class="modal-body">
+      <p style="margin-bottom:8px">Others will see this when they IM you:</p>
+      <textarea class="win-input" id="away-input"
+        style="width:100%;height:64px;resize:vertical;font-family:Tahoma,Arial;font-size:11px"
+        placeholder="I am away from my computer right now."></textarea>
+    </div>
+    <div class="modal-footer">
+      <button class="win-btn primary" onclick="submitAway()">I'm Away</button>
+      <button class="win-btn" onclick="setBack()">I'm Back</button>
+      <button class="win-btn" onclick="hideModal('away-overlay')">Cancel</button>
+    </div>
+  </div>
+</div>
+
+<!-- Add buddy modal -->
+<div class="modal-overlay hidden" id="addbuddy-overlay">
+  <div class="modal-box" style="width:290px">
+    <div class="modal-titlebar">
+      Add a Buddy
+      <button class="modal-close-btn" onclick="hideModal('addbuddy-overlay')">×</button>
+    </div>
+    <div class="modal-body">
+      <div class="modal-field">
+        <label for="new-sn">Screen Name:</label>
+        <input class="win-input" id="new-sn" type="text"
+               placeholder="Enter screen name" maxlength="40" autocomplete="off">
+      </div>
+      <div class="modal-field">
+        <label for="new-group">Add to Group:</label>
+        <select class="win-select" id="new-group">
+          <option>Buddies</option>
+          <option>Family</option>
+          <option>Co-Workers</option>
+        </select>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="win-btn primary" onclick="submitAddBuddy()">Add Buddy</button>
+      <button class="win-btn" onclick="hideModal('addbuddy-overlay')">Cancel</button>
+    </div>
+  </div>
+</div>
+
+<!-- Profile modal -->
+<div class="modal-overlay hidden" id="profile-overlay">
+  <div class="modal-box" style="width:300px">
+    <div class="modal-titlebar">
+      <span id="profile-title">Profile</span>
+      <button class="modal-close-btn" onclick="hideModal('profile-overlay')">×</button>
+    </div>
+    <div class="profile-header-band">
+      <div class="profile-sn-big" id="profile-sn"></div>
+      <div class="profile-status-line" id="profile-status-line"></div>
+    </div>
+    <div class="profile-rows">
+      <div class="profile-row"><span class="profile-lbl">Screen Name:</span><span id="p-sn"></span></div>
+      <div class="profile-row"><span class="profile-lbl">Status:</span><span id="p-status"></span></div>
+      <div class="profile-row"><span class="profile-lbl">Member Since:</span><span id="p-since"></span></div>
+    </div>
+    <div class="profile-away-box" id="p-away-box" style="display:none">
+      <strong>Away:</strong> <span id="p-away-msg"></span>
+    </div>
+    <div style="padding:0 16px 12px;display:flex;gap:6px">
+      <button class="win-btn primary" id="p-send-im-btn">Send IM</button>
+      <button class="win-btn" onclick="hideModal('profile-overlay')">Close</button>
+    </div>
+  </div>
+</div>
+
+<!-- Context menu (appended dynamically) -->
+<div id="ctx-menu" class="ctx-menu" style="display:none"></div>
+
+<!-- Toast notification -->
+<div id="toast"></div>
+
+<script src="client.js"></script>
+</body>
+</html>

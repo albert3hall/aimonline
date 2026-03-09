@@ -1,0 +1,9 @@
+{
+  "name": "aim-web",
+  "version": "2.0.0",
+  "description": "AIM 5.5 — true webapp recreation",
+  "main": "server.js",
+  "scripts": { "start": "node server.js" },
+  "dependencies": { "ws": "^8.16.0" },
+  "engines": { "node": ">=14.0.0" }
+}
